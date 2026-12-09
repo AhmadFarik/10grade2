@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>النسب المثلثية في المثلث القائم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f5f5;
+    --page: #ffffff;
+    --blue: #1f56a3;
+    --navy: #6d1a2a;
+    --blue-soft: #e6eef9;
+    --orange: #c0392b;
+    --orange-soft: #fbe9e7;
+    --green: #1f56a3;
+    --green-soft: #e6eef9;
+    --ink: #111111;
+    --muted: #4a4a4a;
+    --line: #d9d9d9;
+    --bad: #c0392b;
+    color-scheme: light;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+    font-size: 18px; line-height: 1.85;
+    display: flex; flex-direction: column;
+  }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+  /* Top bar */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 18px; background: var(--navy); color: #e9eef6; font-size: 14px; font-weight: 700;
+  }
+  .progress { height: 5px; background: #c9d2df; }
+  .progress div { height: 100%; width: 0; background: var(--orange); transition: width .45s ease; }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 22px 14px; }
+  .slide { display: none; width: 100%; max-width: 820px; }
+  .slide.active { display: block; }
+  .slide.active .page { animation: turn .5s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes turn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+  .stagger > * { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms + 100ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* Textbook page */
+  .page {
+    background: var(--page); border: 1px solid #d6d6d6; border-radius: 8px;
+    box-shadow: 0 2px 0 #d6d6d6, 0 14px 30px rgba(60, 50, 20, .12); overflow: hidden;
+  }
+  .page-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--blue); color: #fff; padding: 10px 20px; font-size: 14px; font-weight: 700;
+  }
+  .page-head .lesson-name { background: #fff; color: var(--blue); padding: 2px 12px; border-radius: 999px; }
+  .page-body { padding: 26px 30px 22px; }
+  .page-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 20px; border-top: 2px solid var(--blue); color: var(--muted); font-size: 14px; font-weight: 700;
+  }
+  .pgnum {
+    display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px;
+    border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px;
+  }
+  @media (max-width: 620px) { .page-body { padding: 18px 16px; } h1 { font-size: 30px !important; } h2 { font-size: 24px !important; } }
+
+  h1 { font-size: 40px; font-weight: 800; color: var(--navy); margin: 8px 0 12px; line-height: 1.3; }
+  h2 { font-size: 28px; font-weight: 800; color: var(--navy); margin: 0 0 12px; line-height: 1.35; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+
+  /* Textbook boxes */
+  .box { border-radius: 8px; padding: 14px 18px 12px; margin: 14px 0; border-right: 6px solid; }
+  .box .box-title {
+    display: inline-block; font-weight: 800; font-size: 15px; padding: 2px 12px; border-radius: 6px; color: #fff; margin-bottom: 8px;
+  }
+  .box.remember { background: var(--blue-soft); border-color: var(--blue); }
+  .box.remember .box-title { background: var(--blue); }
+  .box.example { background: #fff5f5; border-color: var(--orange); }
+  .box.example .box-title { background: var(--orange); }
+  .box.check { background: var(--green-soft); border-color: var(--green); }
+  .box.check .box-title { background: var(--green); }
+  .box.goal { background: var(--orange-soft); border-color: var(--orange); }
+  .box.goal .box-title { background: var(--orange); }
+
+  .eyebrow { display: inline-block; font-size: 14px; font-weight: 700; color: #fff; background: var(--orange); padding: 3px 14px; border-radius: 6px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: center; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 620px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  /* Outcomes */
+  .outcomes { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+  .outcomes li { display: flex; gap: 14px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .badge {
+    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff;
+    font-weight: 800; display: grid; place-items: center;
+  }
+
+  /* Triangle SVG */
+  svg.tri { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+  .hero-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out .3s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .edge { stroke: var(--muted); stroke-width: 2.5; transition: stroke .3s, stroke-width .3s; }
+  .edge.hl { stroke: var(--orange); stroke-width: 7; }
+  .side-label { font-family: "Cairo", sans-serif; font-size: 15px; font-weight: 800; fill: var(--navy); transition: fill .3s; }
+  .side-label.on { fill: var(--orange); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .chip {
+    font: inherit; font-weight: 700; font-size: 15px; padding: 6px 14px; border-radius: 6px;
+    border: 1.5px solid var(--blue); background: #fff; color: var(--blue); cursor: pointer; transition: all .2s;
+  }
+  .chip:hover { background: var(--blue-soft); }
+  .chip[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  .controls label { display: flex; justify-content: space-between; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+  .controls input[type=range] { width: 100%; accent-color: var(--orange); }
+
+  .bars { display: grid; gap: 10px; margin-top: 12px; }
+  .bar-row { display: grid; grid-template-columns: 62px 1fr 60px; gap: 10px; align-items: center; font-weight: 700; }
+  .bar-row .lbl { direction: ltr; text-align: right; color: var(--blue); }
+  .bar-track { height: 13px; background: #e5e5e5; border-radius: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--orange)); transition: width .45s; }
+  .bar-row .val { direction: ltr; text-align: left; font-variant-numeric: tabular-nums; }
+
+  /* Definitions */
+  .ratio-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px; text-align: center; }
+  .ratio-card .name { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; font-weight: 800; font-size: 22px; color: var(--blue); direction: ltr; }
+  .ratio-card .mini { width: 110px; height: auto; margin: 6px auto; display: block; }
+  .ratio-card .def { font-size: 16px; }
+
+  /* Fractions */
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; direction: ltr; line-height: 1.25; margin: 0 4px; }
+  .frac > span { display: block; padding: 0 6px; }
+  .frac > span:first-child { border-bottom: 2px solid currentColor; padding-bottom: 2px; }
+  .frac > span:last-child { padding-top: 2px; }
+  .formula { direction: ltr; text-align: left; font-weight: 700; margin: 8px 0; font-size: 19px; }
+  .formula-box { background: #fff; border: 1px dashed var(--blue); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+
+  /* Steps */
+  .steps-list { display: grid; gap: 10px; margin-top: 8px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .step .n { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
+
+  /* Quiz */
+  .q { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
+  .q:last-of-type { border-bottom: none; }
+  .q-title { font-weight: 800; margin-bottom: 8px; color: var(--navy); }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .choice {
+    font: inherit; font-size: 17px; direction: ltr; padding: 7px 16px; border-radius: 6px;
+    border: 1.5px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; transition: all .15s;
+  }
+  .choice:hover { border-color: var(--blue); }
+  .choice[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--navy); font-weight: 800; }
+  .feedback { min-height: 24px; font-weight: 700; margin-top: 6px; }
+  .feedback.ok { color: var(--green); }
+  .feedback.bad { color: var(--bad); }
+  .sol-btn { font: inherit; font-size: 15px; font-weight: 700; margin-top: 6px; padding: 5px 12px; border-radius: 6px; border: 1.5px solid var(--orange); background: #fff; color: #a52a2a; cursor: pointer; }
+  .sol-btn:hover { background: var(--orange-soft); }
+  ol.sol { margin: 8px 0 0; padding: 12px 18px 12px 22px; background: #fff5f5; border: 1px solid #f0d4d4; border-radius: 8px; line-height: 2; }
+  ol.sol[hidden] { display: none; }
+  .result { font-weight: 800; font-size: 19px; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--green-soft); color: var(--green); }
+
+  .btn { font: inherit; font-weight: 700; padding: 9px 20px; border-radius: 6px; border: none; background: var(--blue); color: #fff; cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+
+  /* Calculator */
+  .casio { background: #2a2a2a; border-radius: 14px; padding: 14px; max-width: 330px; width: 100%; margin: 0 auto; box-shadow: 0 10px 22px rgba(15, 44, 82, .3); }
+  .casio-top { display: flex; justify-content: space-between; color: #bbbbbb; font-size: 13px; font-weight: 700; padding: 0 4px 6px; direction: ltr; }
+  .screen { background: #e8e4d8; color: #111111; border-radius: 8px; padding: 8px 12px 10px; min-height: 108px; direction: ltr; text-align: right; box-shadow: inset 0 2px 6px rgba(0,0,0,.2); }
+  .shift-ind { min-height: 18px; font-size: 12px; font-weight: 800; color: #6d1a2a; text-align: left; }
+  .expr { font-size: 16px; min-height: 24px; white-space: nowrap; overflow-x: auto; opacity: .85; }
+  .res { font-size: 30px; font-weight: 800; white-space: nowrap; overflow-x: auto; }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-top: 12px; }
+  .k { font: inherit; height: 48px; border-radius: 6px; border: none; background: #3d3d3d; color: #f3f6fa; font-weight: 700; font-size: 17px; cursor: pointer; transition: transform .08s, filter .2s; direction: ltr; padding: 0; }
+  .k:hover { filter: brightness(1.15); }
+  .k:active { transform: scale(.94); }
+  .k.fn { background: #2f2f2f; font-size: 15px; color: #f6d28b; }
+  .k.num { background: #444444; }
+  .k.op { background: #555555; }
+  .k.eq { background: var(--orange); color: #fff; }
+  .k.clr { background: #7a1f2b; font-size: 15px; }
+  .k.on { box-shadow: inset 0 0 0 2px #f6d28b; }
+  .k .lab { display: block; font-size: 15px; }
+  .example-note { min-height: 80px; }
+
+  /* Exit card */
+  .exit-box { border: 2px dashed var(--orange); border-radius: 8px; padding: 18px; background: #ffffff; }
+  .field { display: grid; gap: 6px; margin: 10px 0; font-weight: 700; }
+  .field input, .field textarea { font: inherit; padding: 9px 12px; border-radius: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); width: 100%; }
+  .field textarea { min-height: 64px; resize: vertical; }
+  .rate-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .rate-row .txt { flex: 1 1 220px; }
+  .rate-btns { display: flex; gap: 6px; }
+  .rate-btns button { font: inherit; font-size: 14px; font-weight: 700; padding: 5px 10px; border-radius: 6px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .rate-btns button[aria-pressed="true"] { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  /* Navigation */
+  .nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: #fff; border-top: 1px solid #d6d6d6;
+  }
+  .nav button { font: inherit; font-weight: 700; font-size: 16px; padding: 9px 18px; border-radius: 6px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); cursor: pointer; }
+  .nav button.primary { background: var(--navy); color: #fff; }
+  .nav button:disabled { opacity: .35; cursor: default; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .dots button { width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%; background: #cfcfcf; cursor: pointer; transition: all .25s; }
+  .dots button[aria-current="step"] { background: var(--orange); transform: scale(1.3); }
+  .m { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; direction: ltr; unicode-bidi: isolate; font-size: 1.08em; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span><a href="index.html" style="color:#fff">الرئيسية</a> · الرياضيات · الصف العاشر · الوحدة الثالثة</span>
+  <span id="counter"></span>
+</div>
+<div class="progress"><div id="bar"></div></div>
+
+<main>
+
+  <!-- 1: cover -->
+  <section class="slide active">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">الدرس الأول</span></div>
+      <div class="page-body">
+        <div class="grid2">
+          <div>
+            <span class="eyebrow">الدرس الأول</span>
+            <h1>النسب المثلثية في المثلث القائم</h1>
+            <p>نربط بين أطوال أضلاع المثلث القائم وقياس إحدى زواياه الحادة، لنحسب ما نجهله.</p>
+          </div>
+          <svg class="tri" viewBox="0 0 240 200" aria-hidden="true">
+            <path class="hero-draw" pathLength="1" d="M30 170 L210 170 L30 40 Z" fill="none" stroke="var(--blue)" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M30 150 L50 150 L50 170" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            <path d="M186 170 A24 24 0 0 1 190.6 155.9" fill="none" stroke="var(--orange)" stroke-width="3"/>
+            <text x="176" y="160" font-size="18" font-weight="800" fill="var(--orange)" font-family="Cairo">θ</text>
+          </svg>
+        </div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>الفصل الدراسي الأول</span></div>
+    </div>
+  </section>
+
+  <!-- 2: outcomes -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">نتاجات الحصة</span></div>
+      <div class="page-body">
+        <div class="box goal">
+          <span class="box-title">نتاجات الحصة</span>
+          <p>بنهاية هذه الحصة سيكون الطالب قادراً على أن:</p>
+          <ul class="outcomes stagger">
+            <li style="--i:0"><span class="badge">1</span><span>يحسب النسب المثلثية (<span class="m">sin θ</span>، <span class="m">cos θ</span>، <span class="m">tan θ</span>) لمثلث قائم معطى أضلاعه.</span></li>
+            <li style="--i:1"><span class="badge">2</span><span>يستخدم الآلة الحاسبة لإيجاد قيمة النسبة والزاوية.</span></li>
+            <li style="--i:2"><span class="badge">3</span><span>يحل مسائل حياتية باستخدام النسب المثلثية.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>نتاجات الحصة</span></div>
+    </div>
+  </section>
+
+  <!-- 3: recall sides -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">نتذكر</span></div>
+      <div class="page-body">
+        <div class="box remember">
+          <span class="box-title">نتذكر</span>
+          <h2 style="margin-top:4px">أسماء أضلاع المثلث</h2>
+          <p class="muted">اضغط على اسم الضلع لتبرزه في الشكل.</p>
+        </div>
+        <div class="grid2">
+          <svg class="tri" viewBox="0 0 240 200" aria-label="مثلث قائم فيه الوتر والمقابل والمجاور">
+            <polygon points="30,170 210,170 30,40" fill="var(--blue-soft)"/>
+            <line id="sHyp" class="edge" x1="210" y1="170" x2="30" y2="40"/>
+            <line id="sOpp" class="edge" x1="30" y1="170" x2="30" y2="40"/>
+            <line id="sAdj" class="edge" x1="30" y1="170" x2="210" y2="170"/>
+            <path d="M30 150 L50 150 L50 170" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            <path d="M186 170 A24 24 0 0 1 190.6 155.9" fill="none" stroke="var(--orange)" stroke-width="3"/>
+            <text x="176" y="160" font-size="16" font-weight="800" fill="var(--orange)" font-family="Cairo">θ</text>
+            <text id="lHyp" class="side-label" x="140" y="90">الوتر</text>
+            <text id="lOpp" class="side-label" x="4" y="110">المقابل</text>
+            <text id="lAdj" class="side-label" x="100" y="192">المجاور</text>
+          </svg>
+          <div>
+            <div class="chips">
+              <button class="chip" type="button" data-side="hyp" aria-pressed="false">الوتر</button>
+              <button class="chip" type="button" data-side="opp" aria-pressed="false">المقابل</button>
+              <button class="chip" type="button" data-side="adj" aria-pressed="false">المجاور</button>
+            </div>
+            <p>الوتر هو الضلع المقابل للزاوية القائمة، وهو الأطول دائماً.</p>
+            <p>المقابل والمجاور يُسمّيان حسب موقعهما من الزاوية θ: فالمقابل أمامها، والمجاور أحد ضلعيها.</p>
+          </div>
+        </div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>تذكّر</span></div>
+    </div>
+  </section>
+
+  <!-- 4: interactive -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">نشاط</span></div>
+      <div class="page-body">
+        <h2>جرّب بنفسك</h2>
+        <p class="muted">حرّك مؤشر الزاوية وشاهد الأضلاع والنسب تتغير معاً. الوتر ثابت في هذا العرض.</p>
+        <div class="grid2">
+          <svg class="tri" viewBox="0 0 240 200" aria-label="مثلث قائم تفاعلي">
+            <polygon id="tri" fill="var(--blue-soft)"/>
+            <line id="eHyp" class="edge" x1="0" y1="0" x2="0" y2="0"/>
+            <line id="eOpp" class="edge" x1="0" y1="0" x2="0" y2="0"/>
+            <line id="eAdj" class="edge" x1="0" y1="0" x2="0" y2="0"/>
+            <path id="rightMark" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            <path id="angleArc" fill="none" stroke="var(--orange)" stroke-width="3"/>
+            <text id="thetaLbl" font-size="16" font-weight="800" fill="var(--orange)" font-family="Cairo">θ</text>
+          </svg>
+          <div>
+            <div class="controls">
+              <label for="ang"><span>قياس الزاوية θ</span><span id="angVal"></span></label>
+              <input type="range" id="ang" min="10" max="80" step="5" value="30">
+            </div>
+            <div class="bars">
+              <div class="bar-row"><span class="lbl">sin θ</span><div class="bar-track"><div class="bar-fill" id="sinBar"></div></div><span class="val" id="sinOut"></span></div>
+              <div class="bar-row"><span class="lbl">cos θ</span><div class="bar-track"><div class="bar-fill" id="cosBar"></div></div><span class="val" id="cosOut"></span></div>
+              <div class="bar-row"><span class="lbl">tan θ</span><div class="bar-track"><div class="bar-fill" id="tanBar"></div></div><span class="val" id="tanOut"></span></div>
+            </div>
+            <p class="muted" style="font-size:14px;margin-top:8px">شريط <span class="m">tan θ</span> مقيس على 3، لأن قيمته تكبر بسرعة قرب 90°.</p>
+          </div>
+        </div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>نشاط تفاعلي</span></div>
+    </div>
+  </section>
+
+  <!-- 5: recall definitions -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">نتذكر</span></div>
+      <div class="page-body">
+        <div class="box remember">
+          <span class="box-title">نتذكر</span>
+          <h2 style="margin-top:4px">تعريفات النسب المثلثية</h2>
+          <p class="muted">لزاوية حادة θ في مثلث قائم:</p>
+        </div>
+        <div class="grid3 stagger">
+          <div class="ratio-card" style="--i:0">
+            <div class="name">sin θ</div>
+            <svg class="mini" viewBox="0 0 100 80">
+              <polygon points="10,70 90,70 10,15" fill="var(--blue-soft)"/>
+              <line x1="90" y1="70" x2="10" y2="15" stroke="var(--orange)" stroke-width="5"/>
+              <line x1="10" y1="70" x2="10" y2="15" stroke="var(--orange)" stroke-width="5"/>
+              <line x1="10" y1="70" x2="90" y2="70" stroke="var(--muted)" stroke-width="2"/>
+            </svg>
+            <div class="def"><span class="frac"><span>المقابل</span><span>الوتر</span></span></div>
+          </div>
+          <div class="ratio-card" style="--i:1">
+            <div class="name">cos θ</div>
+            <svg class="mini" viewBox="0 0 100 80">
+              <polygon points="10,70 90,70 10,15" fill="var(--blue-soft)"/>
+              <line x1="90" y1="70" x2="10" y2="15" stroke="var(--orange)" stroke-width="5"/>
+              <line x1="10" y1="70" x2="90" y2="70" stroke="var(--orange)" stroke-width="5"/>
+              <line x1="10" y1="70" x2="10" y2="15" stroke="var(--muted)" stroke-width="2"/>
+            </svg>
+            <div class="def"><span class="frac"><span>المجاور</span><span>الوتر</span></span></div>
+          </div>
+          <div class="ratio-card" style="--i:2">
+            <div class="name">tan θ</div>
+            <svg class="mini" viewBox="0 0 100 80">
+              <polygon points="10,70 90,70 10,15" fill="var(--blue-soft)"/>
+              <line x1="10" y1="70" x2="10" y2="15" stroke="var(--orange)" stroke-width="5"/>
+              <line x1="10" y1="70" x2="90" y2="70" stroke="var(--orange)" stroke-width="5"/>
+              <line x1="90" y1="70" x2="10" y2="15" stroke="var(--muted)" stroke-width="2"/>
+            </svg>
+            <div class="def"><span class="frac"><span>المقابل</span><span>المجاور</span></span></div>
+          </div>
+        </div>
+        <p class="muted" style="margin-top:12px">لتتذكر: الوتر هو المقام في <span class="m">sin θ</span> و<span class="m">cos θ</span>، والمجاور هو المقام في <span class="m">tan θ</span>.</p>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>تذكّر</span></div>
+    </div>
+  </section>
+
+  <!-- 6: worked example -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">مثال</span></div>
+      <div class="page-body">
+        <div class="box example">
+          <span class="box-title">مثال محلول</span>
+          <p>في مثلث قائم، الوتر 13 سم، والمقابل لـ θ يساوي 5 سم. أوجد sin θ وcos θ وtan θ.</p>
+        </div>
+        <div class="steps-list stagger">
+          <div class="step" style="--i:0"><span class="n">1</span><span>نحسب المجاور بنظرية فيثاغورس: <span dir="ltr">13² − 5² = 144</span>، إذن المجاور = <span dir="ltr">√144 = 12</span> سم.</span></div>
+          <div class="step" style="--i:1"><span class="n">2</span><span class="formula">sin θ = <span class="frac"><span>5</span><span>13</span></span></span></div>
+          <div class="step" style="--i:2"><span class="n">3</span><span class="formula">cos θ = <span class="frac"><span>12</span><span>13</span></span></span></div>
+          <div class="step" style="--i:3"><span class="n">4</span><span class="formula">tan θ = <span class="frac"><span>5</span><span>12</span></span></span></div>
+        </div>
+        <p class="muted" style="margin-top:12px">لاحظ أن <span class="m">sin θ</span> و<span class="m">cos θ</span> مقامهما الوتر نفسه، ولذلك يكون مجموع مربعيهما دائماً 1.</p>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>مثال</span></div>
+    </div>
+  </section>
+
+  <!-- 7: check -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">أتحقق من فهمي</span></div>
+      <div class="page-body">
+        <div class="box check">
+          <span class="box-title">أتحقق من فهمي</span>
+          <p class="muted" style="margin:0">في مثلث قائم: الوتر 5، والمقابل لـ θ يساوي 3، والمجاور يساوي 4.</p>
+        </div>
+        <div id="quiz"></div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>أتحقق من فهمي</span></div>
+    </div>
+  </section>
+
+  <!-- 8: calculator steps -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">الآلة الحاسبة</span></div>
+      <div class="page-body">
+        <div class="box remember">
+          <span class="box-title">نتذكر</span>
+          <p style="margin:0">تأكد أولاً أن الآلة على وضع الدرجات <span dir="ltr"><strong>DEG</strong></span>.</p>
+        </div>
+        <div class="steps-list stagger">
+          <div class="step" style="--i:0"><span class="n">1</span><span>لإيجاد النسبة: اضغط sin ثم الزاوية ثم =. مثال: <span dir="ltr">sin 30 = 0.5</span></span></div>
+          <div class="step" style="--i:1"><span class="n">2</span><span>لإيجاد الزاوية من النسبة: اضغط shift ثم sin (وتعني sin⁻¹)، ثم العدد ثم =. مثال: <span dir="ltr">sin⁻¹ 0.5 = 30°</span></span></div>
+          <div class="step" style="--i:2"><span class="n">3</span><span>لإيجاد الزاوية من <span class="m">tan θ</span>: اضغط shift ثم tan ثم العدد ثم =. مثال: <span dir="ltr">tan⁻¹ 0.75 ≈ 36.87°</span></span></div>
+        </div>
+        <div class="box example">
+          <span class="box-title">تطبيق</span>
+          <p>في مثلث قائم، المقابل لـ θ يساوي 3 والمجاور يساوي 4. أوجد θ.</p>
+          <p class="formula">tan θ = <span class="frac"><span>3</span><span>4</span></span> = 0.75</p>
+          <p class="formula">θ = tan⁻¹(0.75) ≈ 36.87°</p>
+        </div>
+        <p class="muted">احتفظ بالقيمة كاملة داخل الآلة ولا تقرّبها قبل الخطوة الأخيرة، لتقل أخطاء التقريب.</p>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>الآلة الحاسبة</span></div>
+    </div>
+  </section>
+
+  <!-- 9: interactive calculator -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">تدريب على الآلة الحاسبة</span></div>
+      <div class="page-body">
+        <h2>حاسبة علمية تفاعلية</h2>
+        <p class="muted">الزوايا تُحسب بالدرجات (DEG). لإيجاد الزاوية من نسبتها اضغط shift ثم الدالة.</p>
+        <div class="grid2" style="align-items:start">
+          <div class="casio" aria-label="حاسبة علمية">
+            <div class="casio-top"><span>CASIO</span><span>DEG</span></div>
+            <div class="screen">
+              <div class="shift-ind" id="cShift">&nbsp;</div>
+              <div class="expr" id="cExpr">&nbsp;</div>
+              <div class="res" id="cRes">0</div>
+            </div>
+            <div class="keys" id="keys">
+              <button class="k fn" type="button" data-act="shift"><span class="lab">SHIFT</span></button>
+              <button class="k fn" type="button" data-act="sin"><span class="lab" id="lSin">sin</span></button>
+              <button class="k fn" type="button" data-act="cos"><span class="lab" id="lCos">cos</span></button>
+              <button class="k fn" type="button" data-act="tan"><span class="lab" id="lTan">tan</span></button>
+
+              <button class="k fn" type="button" data-act="lp">(</button>
+              <button class="k fn" type="button" data-act="rp">)</button>
+              <button class="k fn" type="button" data-act="sq">x²</button>
+              <button class="k fn" type="button" data-act="sqrt">√</button>
+
+              <button class="k num" type="button" data-n="7">7</button>
+              <button class="k num" type="button" data-n="8">8</button>
+              <button class="k num" type="button" data-n="9">9</button>
+              <button class="k op" type="button" data-op="÷">÷</button>
+
+              <button class="k num" type="button" data-n="4">4</button>
+              <button class="k num" type="button" data-n="5">5</button>
+              <button class="k num" type="button" data-n="6">6</button>
+              <button class="k op" type="button" data-op="×">×</button>
+
+              <button class="k num" type="button" data-n="1">1</button>
+              <button class="k num" type="button" data-n="2">2</button>
+              <button class="k num" type="button" data-n="3">3</button>
+              <button class="k op" type="button" data-op="−">−</button>
+
+              <button class="k num" type="button" data-n="0">0</button>
+              <button class="k num" type="button" data-n=".">.</button>
+              <button class="k fn" type="button" data-act="pi">π</button>
+              <button class="k op" type="button" data-op="+">+</button>
+
+              <button class="k clr" type="button" data-act="ac">AC</button>
+              <button class="k clr" type="button" data-act="del">DEL</button>
+              <button class="k fn" type="button" data-act="ans">ANS</button>
+              <button class="k eq" type="button" data-act="eq">=</button>
+            </div>
+          </div>
+          <div>
+            <div class="box example">
+              <span class="box-title">أمثلة جاهزة</span>
+              <p class="muted" style="margin-bottom:6px">اضغط المثال ليُحسب على الآلة، وتقرأ الخطوات تحته.</p>
+              <div class="chips" id="exChips"></div>
+              <div class="example-note" id="exExplain">اختر مثالاً لتبدأ.</div>
+            </div>
+            <div class="box remember" style="margin-top:12px">
+              <span class="box-title">خطوات الإيجاد</span>
+              <p style="margin:0"><strong>إيجاد النسبة:</strong> sin، ثم الزاوية، ثم =.<br><strong>إيجاد الزاوية:</strong> shift، ثم الدالة، ثم القيمة، ثم =.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>الآلة الحاسبة</span></div>
+    </div>
+  </section>
+
+  <!-- 10: life applications -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">تطبيقات حياتية</span></div>
+      <div class="page-body">
+        <div class="box check">
+          <span class="box-title">أتحقق من فهمي</span>
+          <p class="muted" style="margin:0">أجب باستخدام النسب المثلثية، واستعن بالآلة الحاسبة عند الحاجة. قرّب الزوايا إلى منزلة عشرية واحدة.</p>
+        </div>
+        <div id="lifeQuiz"></div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>تطبيقات حياتية</span></div>
+    </div>
+  </section>
+
+  <!-- 11: summary -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">الخلاصة</span></div>
+      <div class="page-body">
+        <h2>الخلاصة</h2>
+        <div class="grid3 stagger">
+          <div class="ratio-card" style="--i:0"><div class="name">sin θ</div><div class="def"><span class="frac"><span>المقابل</span><span>الوتر</span></span></div></div>
+          <div class="ratio-card" style="--i:1"><div class="name">cos θ</div><div class="def"><span class="frac"><span>المجاور</span><span>الوتر</span></span></div></div>
+          <div class="ratio-card" style="--i:2"><div class="name">tan θ</div><div class="def"><span class="frac"><span>المقابل</span><span>المجاور</span></span></div></div>
+        </div>
+        <div class="steps-list stagger" style="margin-top:14px">
+          <div class="step" style="--i:0"><span class="n">✓</span><span>إذا عرفت ضلعين في مثلث قائم، أوجدت الثالث بنظرية فيثاغورس.</span></div>
+          <div class="step" style="--i:1"><span class="n">✓</span><span>تحدد النسبة بحسب موقع الضلعين من الزاوية θ، لا بحسب ترتيبهما في الشكل.</span></div>
+          <div class="step" style="--i:2"><span class="n">✓</span><span>لإيجاد الزاوية من النسبة نستخدم الدالة العكسية على الآلة الحاسبة.</span></div>
+        </div>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>الخلاصة</span></div>
+    </div>
+  </section>
+
+  <!-- 12: exit card link -->
+  <section class="slide">
+    <div class="page">
+      <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">بطاقة الخروج</span></div>
+      <div class="page-body">
+        <div class="box goal">
+          <span class="box-title">بطاقة الخروج</span>
+          <p>أجب عن الأسئلة الخمسة، وستجد التصحيح والتوضيح لكل إجابة، ويمكنك طباعة تقريرك.</p>
+        </div>
+        <p><a class="btn" style="display:inline-block;text-decoration:none" href="exit-card.html">فتح بطاقة الخروج</a></p>
+      </div>
+      <div class="page-foot"><span class="pgnum"></span><span>بطاقة الخروج</span></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav" aria-label="تنقل الشرائح">
+  <button id="prev" type="button">السابق</button>
+  <div class="dots" id="dots"></div>
+  <button id="next" type="button" class="primary">التالي</button>
+</nav>
+
+<script>
+  // ---------- Slide navigation ----------
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let current = 0;
+  const dots = document.getElementById('dots');
+
+  slides.forEach((s, i) => {
+    s.querySelectorAll('.pgnum').forEach(n => n.textContent = i + 1);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'الصفحة ' + (i + 1));
+    b.addEventListener('click', () => show(i));
+    dots.appendChild(b);
+  });
+
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === current ? 'step' : 'false'));
+    document.getElementById('counter').textContent = 'صفحة ' + (current + 1) + ' من ' + slides.length;
+    document.getElementById('bar').style.width = ((current + 1) / slides.length * 100) + '%';
+    document.getElementById('prev').disabled = current === 0;
+    const next = document.getElementById('next');
+    next.textContent = current === slides.length - 1 ? 'انتهى الدرس' : 'التالي';
+    next.disabled = current === slides.length - 1;
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('prev').addEventListener('click', () => show(current - 1));
+  document.getElementById('next').addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input, textarea')) return;
+    if (e.key === 'ArrowLeft') show(current + 1);
+    if (e.key === 'ArrowRight') show(current - 1);
+  });
+
+  // ---------- Sides highlight (page 3) ----------
+  const sideMap = { hyp: ['sHyp', 'lHyp'], opp: ['sOpp', 'lOpp'], adj: ['sAdj', 'lAdj'] };
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const on = chip.getAttribute('aria-pressed') !== 'true';
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const [edgeId, labelId] = sideMap[chip.dataset.side];
+      document.getElementById(edgeId).classList.toggle('hl', on);
+      document.getElementById(labelId).classList.toggle('on', on);
+    });
+  });
+
+  // ---------- Interactive triangle (page 4) ----------
+  const C = { x: 30, y: 170 };
+  const H = 10, K = 13;
+  const ang = document.getElementById('ang');
+  const setLine = (id, a, b) => {
+    const el = document.getElementById(id);
+    el.setAttribute('x1', a.x); el.setAttribute('y1', a.y);
+    el.setAttribute('x2', b.x); el.setAttribute('y2', b.y);
+  };
+
+  function draw() {
+    const t = Number(ang.value);
+    const rad = t * Math.PI / 180;
+    const adj = H * Math.cos(rad), opp = H * Math.sin(rad);
+    const A = { x: C.x + adj * K, y: C.y };
+    const B = { x: C.x, y: C.y - opp * K };
+    document.getElementById('tri').setAttribute('points', `${C.x},${C.y} ${A.x},${A.y} ${B.x},${B.y}`);
+    setLine('eHyp', A, B);
+    setLine('eOpp', C, B);
+    setLine('eAdj', C, A);
+    const m = 12;
+    document.getElementById('rightMark').setAttribute('d', `M${C.x + m} ${C.y} L${C.x + m} ${C.y - m} L${C.x} ${C.y - m}`);
+    const r = 24;
+    const ax = A.x - r * Math.cos(rad), ay = A.y - r * Math.sin(rad);
+    document.getElementById('angleArc').setAttribute('d', `M${A.x - r} ${A.y} A${r} ${r} 0 0 1 ${ax} ${ay}`);
+    const lbl = document.getElementById('thetaLbl');
+    lbl.setAttribute('x', A.x - 42); lbl.setAttribute('y', A.y - 8);
+    const sin = opp / H, cos = adj / H, tan = opp / adj;
+    document.getElementById('angVal').textContent = t + '°';
+    document.getElementById('sinBar').style.width = (sin * 100) + '%';
+    document.getElementById('cosBar').style.width = (cos * 100) + '%';
+    document.getElementById('tanBar').style.width = (Math.min(tan / 3, 1) * 100) + '%';
+    document.getElementById('sinOut').textContent = sin.toFixed(2);
+    document.getElementById('cosOut').textContent = cos.toFixed(2);
+    document.getElementById('tanOut').textContent = tan.toFixed(2);
+  }
+  ang.addEventListener('input', draw);
+  draw();
+
+  // ---------- Generic quiz builder (with step-by-step solutions) ----------
+  const fr = (n, d) => '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
+  const LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+  function buildQuiz(wrap, items) {
+    const picked = [];
+    items.forEach((item, qi) => {
+      const div = document.createElement('div');
+      div.className = 'q';
+      div.innerHTML = `<div class="q-title">${qi + 1}. ${item.q}</div><div class="choices"></div><div class="feedback" aria-live="polite"></div>`;
+      const box = div.querySelector('.choices');
+      item.choices.forEach((c, ci) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice';
+        b.innerHTML = c;
+        b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', () => {
+          picked[qi] = ci;
+          [...box.children].forEach((x, k) => x.setAttribute('aria-pressed', k === ci ? 'true' : 'false'));
+          const fb = div.querySelector('.feedback');
+          fb.textContent = ''; fb.className = 'feedback';
+        });
+        box.appendChild(b);
+      });
+      if (item.steps) {
+        const sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'sol-btn';
+        sb.textContent = 'اعرض خطوات الحل';
+        const ol = document.createElement('ol');
+        ol.className = 'sol';
+        ol.hidden = true;
+        ol.innerHTML = item.steps.map(s => '<li>' + s + '</li>').join('');
+        sb.addEventListener('click', () => {
+          ol.hidden = !ol.hidden;
+          sb.textContent = ol.hidden ? 'اعرض خطوات الحل' : 'أخفِ الخطوات';
+        });
+        div.appendChild(sb);
+        div.appendChild(ol);
+      }
+      wrap.appendChild(div);
+    });
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = 'تحقّق';
+    btn.addEventListener('click', () => {
+      let score = 0;
+      items.forEach((item, qi) => {
+        const fb = wrap.querySelectorAll('.feedback')[qi];
+        if (picked[qi] === undefined) { fb.className = 'feedback'; fb.textContent = 'اختر إجابة أولاً.'; return; }
+        if (picked[qi] === item.answer) { score++; fb.className = 'feedback ok'; fb.textContent = 'إجابة صحيحة.'; }
+        else { fb.className = 'feedback bad'; fb.textContent = 'الإجابة الصحيحة: الخيار ' + LETTERS[item.answer] + '.'; }
+      });
+      wrap.querySelectorAll('.result').forEach(x => x.remove());
+      const res = document.createElement('div');
+      res.className = 'result';
+      res.textContent = 'النتيجة: ' + score + ' من ' + items.length;
+      wrap.appendChild(res);
+    });
+    wrap.appendChild(btn);
+    return picked;
+  }
+
+  buildQuiz(document.getElementById('quiz'), [
+    { q: 'sin θ يساوي:', choices: [fr(3,5), fr(4,5), fr(3,4), fr(4,3)], answer: 0,
+      steps: ['نحدد الضلع المقابل للزاوية θ: طوله 3.', 'نحدد الوتر، وهو الضلع الأطول: طوله 5.', 'نطبق التعريف: sin θ = المقابل ÷ الوتر = 3 ÷ 5 = ' + fr(3,5) + '.'] },
+    { q: 'cos θ يساوي:', choices: [fr(3,5), fr(4,5), fr(3,4), fr(5,4)], answer: 1,
+      steps: ['نحدد الضلع المجاور للزاوية θ: طوله 4.', 'نحدد الوتر: طوله 5.', 'نطبق التعريف: cos θ = المجاور ÷ الوتر = 4 ÷ 5 = ' + fr(4,5) + '.'] },
+    { q: 'tan θ يساوي:', choices: [fr(4,3), fr(3,4), fr(3,5), fr(4,5)], answer: 1,
+      steps: ['نحدد المقابل: 3، والمجاور: 4.', 'نطبق التعريف: tan θ = المقابل ÷ المجاور.', 'tan θ = 3 ÷ 4 = ' + fr(3,4) + '.'] }
+  ]);
+
+  buildQuiz(document.getElementById('lifeQuiz'), [
+    { q: 'سلّم طوله 10 م يستند إلى حائط رأسي، وزاوية ميله مع الأرض 60°. ارتفاع أعلى السلم عن الأرض يساوي:',
+      choices: ['5 م', '5√3 م', '10√3 م', '8 م'], answer: 1,
+      steps: ['نرسم مثلثاً قائم الزاوية: الوتر هو السلم وطوله 10 م، والزاوية 60°، والارتفاع h هو الضلع المقابل لها.', 'نختار النسبة التي تربط المقابل بالوتر: sin.', 'نكتب المعادلة: sin 60° = h ÷ 10.', 'نحل: h = 10 × sin 60° = 10 × (√3 ÷ 2) = 5√3 م (تقريباً 8.66 م).'] },
+    { q: 'منحدر طوله 12 م يرتفع عن الأرض 1.5 م. زاوية ميله مع الأرض تقريباً:',
+      choices: ['7.2°', '12.9°', '30°', '45°'], answer: 0,
+      steps: ['الارتفاع 1.5 م هو الضلع المقابل لزاوية الميل θ، وطول المنحدر 12 م هو الوتر.', 'نختار النسبة: sin θ = المقابل ÷ الوتر.', 'نكتب: sin θ = 1.5 ÷ 12 = 0.125.', 'نجد الزاوية بالآلة الحاسبة: shift ثم sin ثم 0.125 ثم =، فتظهر θ ≈ 7.18°، أي 7.2° بالتقريب إلى منزلة عشرية.'] },
+    { q: 'تلقي شجرة ظلاً طوله 8 م، وزاوية ارتفاع الشمس 45°. ارتفاع الشجرة يساوي:',
+      choices: ['4 م', '8 م', '8√2 م', '16 م'], answer: 1,
+      steps: ['الظل 8 م هو الضلع المجاور للزاوية 45°، وارتفاع الشجرة h هو الضلع المقابل لها.', 'نختار النسبة التي تربط المقابل بالمجاور: tan.', 'نكتب: tan 45° = h ÷ 8.', 'نعرف أن tan 45° = 1، فيكون h = 8 × 1 = 8 م.'] }
+  ]);
+
+  // ---------- Casio-style calculator ----------
+  const calc = { expr: '', ans: 0, shift: false, justEval: false };
+  const cExpr = document.getElementById('cExpr');
+  const cRes = document.getElementById('cRes');
+  const cShift = document.getElementById('cShift');
+  const DEG = Math.PI / 180;
+  const dSin = x => Math.sin(x * DEG), dCos = x => Math.cos(x * DEG), dTan = x => Math.tan(x * DEG);
+  const dASin = x => Math.asin(x) / DEG, dACos = x => Math.acos(x) / DEG, dATan = x => Math.atan(x) / DEG;
+  const TOKENS = ['sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'sin(', 'cos(', 'tan(', '√(', 'ANS'];
+
+  function setExpr(s) { calc.expr = s; cExpr.textContent = s || '\u00a0'; }
+  function fmt(v) { return String(Number(v.toFixed(8))); }
+  function needsMul() { return /(\d|\)|π|²|ANS)$/.test(calc.expr); }
+  function startFresh() { if (calc.justEval) { setExpr(''); calc.justEval = false; } }
+  function continueFromResult() { if (calc.justEval) { setExpr(fmt(calc.ans)); calc.justEval = false; } }
+  function clearShift() { if (calc.shift) { calc.shift = false; updateLabels(); } }
+
+  function updateLabels() {
+    document.getElementById('lSin').textContent = calc.shift ? 'sin⁻¹' : 'sin';
+    document.getElementById('lCos').textContent = calc.shift ? 'cos⁻¹' : 'cos';
+    document.getElementById('lTan').textContent = calc.shift ? 'tan⁻¹' : 'tan';
+    cShift.textContent = calc.shift ? 'SHIFT' : '\u00a0';
+    document.querySelector('[data-act="shift"]').classList.toggle('on', calc.shift);
+  }
+
+  function evaluate() {
+    if (!calc.expr) return;
+    const opens = (calc.expr.match(/\(/g) || []).length - (calc.expr.match(/\)/g) || []).length;
+    const s = calc.expr + ')'.repeat(Math.max(0, opens));
+    const js = s
+      .replace(/sin⁻¹\(/g, 'asin(').replace(/cos⁻¹\(/g, 'acos(').replace(/tan⁻¹\(/g, 'atan(')
+      .replace(/√\(/g, 'sqrt(')
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+      .replace(/π/g, 'PI').replace(/²/g, '**2')
+      .replace(/ANS/g, '(' + calc.ans + ')');
+    const leftover = js.replace(/asin|acos|atan|sin|cos|tan|sqrt|PI/g, '');
+    calc.justEval = true;
+    if (!/^[0-9+\-*/(). ]*$/.test(leftover)) { cRes.textContent = 'خطأ'; return; }
+    try {
+      const val = new Function('sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'sqrt', 'PI',
+        'return (' + js + ');')(dSin, dCos, dTan, dASin, dACos, dATan, Math.sqrt, Math.PI);
+      if (!isFinite(val)) throw new Error('bad');
+      calc.ans = Number(val.toFixed(8));
+      cRes.textContent = fmt(val);
+    } catch (e) {
+      cRes.textContent = 'خطأ';
+    }
+  }
+
+  function pressNum(d) {
+    startFresh();
+    if (/(π|²|\)|ANS)$/.test(calc.expr)) setExpr(calc.expr + '×');
+    setExpr(calc.expr + d);
+    clearShift();
+  }
+  function pressOp(op) {
+    continueFromResult();
+    setExpr(calc.expr + op);
+    clearShift();
+  }
+  function pressTok(tok) {
+    startFresh();
+    if (needsMul()) setExpr(calc.expr + '×');
+    setExpr(calc.expr + tok);
+    clearShift();
+  }
+  function pressFn(name) {
+    const map = calc.shift
+      ? { sin: 'sin⁻¹(', cos: 'cos⁻¹(', tan: 'tan⁻¹(' }
+      : { sin: 'sin(', cos: 'cos(', tan: 'tan(' };
+    pressTok(map[name]);
+  }
+
+  document.getElementById('keys').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.n !== undefined) return pressNum(b.dataset.n);
+    if (b.dataset.op !== undefined) return pressOp(b.dataset.op);
+    switch (b.dataset.act) {
+      case 'shift': calc.shift = !calc.shift; updateLabels(); return;
+      case 'sin': case 'cos': case 'tan': pressFn(b.dataset.act); break;
+      case 'lp': pressTok('('); break;
+      case 'rp': setExpr(calc.expr + ')'); clearShift(); break;
+      case 'sq': continueFromResult(); if (calc.expr) setExpr(calc.expr + '²'); clearShift(); break;
+      case 'sqrt': pressTok('√('); break;
+      case 'pi': pressTok('π'); break;
+      case 'ans': pressTok('ANS'); break;
+      case 'ac': setExpr(''); cRes.textContent = '0'; calc.justEval = false; clearShift(); break;
+      case 'del': {
+        const t = TOKENS.find(tok => calc.expr.endsWith(tok));
+        setExpr(calc.expr.slice(0, calc.expr.length - (t ? t.length : 1)));
+        clearShift();
+        break;
+      }
+      case 'eq': evaluate(); clearShift(); break;
+    }
+    updateLabels();
+  });
+
+  const CALC_EXAMPLES = [
+    { label: 'sin 30°', expr: 'sin(30)', text: 'النسبة: نضغط sin ثم 30 ثم =. الناتج 0.5، أي أن sin 30° = 1/2.' },
+    { label: 'tan 45°', expr: 'tan(45)', text: 'نضغط tan ثم 45 ثم =. الناتج 1، لأن المقابل يساوي المجاور في مثلث زاويته 45°.' },
+    { label: 'زاوية جيبها 0.5', expr: 'sin⁻¹(0.5)', text: 'الزاوية: نضغط shift ثم sin ثم 0.5 ثم =. الناتج 30°، أي أن الزاوية التي جيبها 0.5 هي 30°.' },
+    { label: 'زاوية ظلها 0.75', expr: 'tan⁻¹(0.75)', text: 'نضغط shift ثم tan ثم 0.75 ثم =. الناتج تقريباً 36.87°.' },
+    { label: 'cos θ = 12÷13', expr: 'cos⁻¹(12÷13)', text: 'نحسب النسبة أولاً داخل القوس: 12 ÷ 13، ثم نضغط shift ثم cos ثم القوس ثم =. الناتج تقريباً 22.62°.' }
+  ];
+  const exChips = document.getElementById('exChips');
+  CALC_EXAMPLES.forEach(ex => {
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'chip';
+    c.textContent = ex.label;
+    c.addEventListener('click', () => {
+      setExpr(ex.expr);
+      evaluate();
+      document.getElementById('exExplain').textContent = ex.text;
+    });
+    exChips.appendChild(c);
+  });
+
+  show(0);
+</script>
+</body>
+</html>

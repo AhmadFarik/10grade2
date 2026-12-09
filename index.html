@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>النسب المثلثية · الصف العاشر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#6d1a2a; --blue:#1f56a3; --blue-soft:#e6eef9; --orange:#c0392b; --paper:#f5f5f5; --page:#ffffff; --line:#d9d9d9; --muted:#4a4a4a; --ink:#111111; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Cairo", Tahoma, sans-serif; font-size:17px; line-height:1.7; min-height:100vh; }
+  header { background:var(--navy); color:#fff; padding:calc(26px + env(safe-area-inset-top,0px)) 20px 26px; text-align:center; }
+  header .tag { display:inline-block; background:var(--orange); padding:2px 14px; border-radius:999px; font-weight:800; font-size:14px; }
+  header h1 { margin:10px 0 4px; font-size:26px; font-weight:800; line-height:1.4; }
+  header p { margin:0; opacity:.85; font-size:15px; }
+  main { max-width:640px; margin:0 auto; padding:18px 14px calc(40px + env(safe-area-inset-bottom,0px)); }
+  .section-title { font-weight:800; color:var(--navy); font-size:18px; margin:18px 4px 8px; display:flex; align-items:center; gap:8px; }
+  .section-title span.dot { width:10px; height:10px; border-radius:50%; background:var(--orange); display:inline-block; }
+  .links { display:grid; gap:12px; }
+  a.tile, button.tile {
+    display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--ink);
+    background:var(--page); border:1px solid #d6d6d6; border-radius:16px; padding:16px;
+    box-shadow:0 6px 16px rgba(60,50,20,.08); min-height:76px; cursor:pointer; width:100%;
+    font:inherit; text-align:right; transition:transform .15s;
+  }
+  a.tile:active, button.tile:active { transform:scale(.99); }
+  .ico { flex:0 0 auto; width:52px; height:52px; border-radius:14px; display:grid; place-items:center; color:#fff; font-weight:800; font-size:22px; }
+  .ico.blue { background:var(--blue); }
+  .ico.orange { background:var(--orange); }
+  .ico.navy { background:var(--navy); }
+  .tile h3 { margin:0; font-size:18px; color:var(--navy); }
+  .tile p { margin:2px 0 0; font-size:14px; color:var(--muted); }
+  .note { margin-top:18px; background:var(--blue-soft); border-radius:12px; padding:12px 14px; font-size:14px; color:var(--navy); }
+  .note.warn { background:#fbe9e7; color:#8b1e2b; }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="tag">الصف العاشر · الوحدة الثالثة</span>
+  <h1>النسب المثلثية في المثلث القائم</h1>
+  <p>درس تفاعلي وبطاقة خروج مجهولة الاسم</p>
+</header>
+
+<main>
+
+  <div class="section-title"><span class="dot"></span>للطالب</div>
+  <div class="links">
+    <a class="tile" href="lesson.html">
+      <div class="ico blue">1</div>
+      <div>
+        <h3>الدرس</h3>
+        <p>شرح بالشرائح مع آلة حاسبة تفاعلية وأمثلة محلولة</p>
+      </div>
+    </a>
+    <a class="tile" href="exit-card.html">
+      <div class="ico orange">2</div>
+      <div>
+        <h3>بطاقة الخروج</h3>
+        <p>خمسة أسئلة، وتصحيح وتوضيح فوري لكل إجابة، وتقرير يمكن طباعته</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="section-title"><span class="dot" style="background:var(--navy)"></span>للمعلم</div>
+  <div class="links">
+    <button class="tile" type="button" id="teacherBtn">
+      <div class="ico navy">3</div>
+      <div>
+        <h3>لوحة بطاقات الخروج</h3>
+        <p>عرض إجابات الطلاب بلا أسماء، مع الأخطاء والتغذية الراجعة لكل بطاقة</p>
+      </div>
+    </button>
+  </div>
+
+  <div class="note warn" id="noTeacher" style="display:none">
+    لم يُضف رابط لوحة المعلم بعد. افتح <strong>index.html</strong> وضع رابط Apps Script في المتغير <strong>TEACHER_URL</strong>.
+  </div>
+  <div class="note">
+    يُطلب مفتاح المعلم عند فتح اللوحة، ولا يُحفظ في الصفحة. رابط اللوحة الخاص بالمعلم لا يُشارك مع الطلاب.
+  </div>
+
+</main>
+
+<footer>الصفحة مخصصة للتعليم</footer>
+
+<script>
+  // ضع هنا رابط نشر Apps Script (ينتهي بـ /exec). بدونه لا تفتح لوحة المعلم.
+  const TEACHER_URL = 'PASTE_APPS_SCRIPT_URL_HERE';
+
+  const btn = document.getElementById('teacherBtn');
+  if (TEACHER_URL.indexOf('http') !== 0) {
+    document.getElementById('noTeacher').style.display = 'block';
+  }
+  btn.addEventListener('click', () => {
+    if (TEACHER_URL.indexOf('http') !== 0) return;
+    const key = prompt('أدخل مفتاح المعلم:');
+    if (!key) return;
+    window.location.href = TEACHER_URL + '?key=' + encodeURIComponent(key);
+  });
+</script>
+</body>
+</html>

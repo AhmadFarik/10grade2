@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بطاقة الخروج · النسب المثلثية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#6d1a2a; --blue:#1f56a3; --blue-soft:#e6eef9; --orange:#c0392b; --orange-soft:#fbe9e7;
+    --green:#1f56a3; --green-soft:#e6eef9; --bad:#c0392b; --bad-soft:#fbe9e7;
+    --line:#d9d9d9; --paper:#f5f5f5; --page:#ffffff; --muted:#4a4a4a; --ink:#111111;
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Cairo", Tahoma, sans-serif; font-size:17px; line-height:1.75; }
+  .top { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px; }
+  .top h1 { margin:0; font-size:18px; font-weight:800; }
+  .progress { margin-top:8px; height:6px; background:rgba(255,255,255,.25); border-radius:6px; overflow:hidden; }
+  .progress div { height:100%; width:0; background:var(--orange); transition:width .35s; }
+  .progress-text { font-size:13px; margin-top:4px; opacity:.9; }
+  .wrap { max-width:720px; margin:0 auto; padding:14px 12px calc(40px + env(safe-area-inset-bottom,0px)); }
+  .card { background:var(--page); border:1px solid #d6d6d6; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 4px 14px rgba(60,50,20,.08); }
+  .card h2 { margin:0 0 6px; font-size:19px; color:var(--navy); line-height:1.5; }
+  .muted { color:var(--muted); font-size:15px; }
+  .qnum { display:inline-block; background:var(--blue); color:#fff; border-radius:8px; padding:0 10px; font-weight:800; margin-left:6px; font-size:15px; }
+  .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .choice { min-height:52px; font:inherit; font-size:17px; direction:ltr; padding:10px 8px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; text-align:center; }
+  .choice[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-soft); font-weight:800; }
+  .choice:active { transform:scale(.98); }
+  @media (max-width:420px) { .choices { grid-template-columns:1fr; } }
+  .fb { margin-top:10px; padding:10px 12px; border-radius:10px; font-weight:700; font-size:15px; display:none; }
+  .fb.ok { display:block; background:var(--green-soft); color:var(--green); }
+  .fb.bad { display:block; background:var(--bad-soft); color:var(--bad); }
+  .frac { display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; direction:ltr; line-height:1.15; margin:0 3px; }
+  .frac > span { display:block; padding:0 4px; }
+  .frac > span:first-child { border-bottom:2px solid currentColor; }
+  .m { font-family:"Cambria Math","Times New Roman",serif; font-style:italic; direction:ltr; unicode-bidi:isolate; }
+  .rate { display:flex; flex-direction:column; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .rate:last-child { border-bottom:none; }
+  .rate-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .rate-btns button { font:inherit; font-size:15px; font-weight:700; min-height:46px; padding:6px 4px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  .rate-btns button[aria-pressed="true"] { background:var(--orange); border-color:var(--orange); color:#fff; }
+  textarea, input[type=text] { width:100%; font:inherit; font-size:17px; padding:12px; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); }
+  textarea { min-height:90px; resize:vertical; }
+  .btn { font:inherit; font-weight:800; font-size:18px; width:100%; min-height:54px; padding:12px; border-radius:12px; border:none; background:var(--navy); color:#fff; cursor:pointer; text-align:center; display:block; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn.ghost { background:#fff; color:var(--navy); border:2px solid var(--navy); margin-top:10px; }
+  .warn { background:var(--orange-soft); color:#8b1e2b; padding:12px; border-radius:10px; font-weight:700; margin-top:10px; display:none; }
+  .hidden { display:none !important; }
+
+  /* Report (screen and print) */
+  .report { background:#fff; border:1px solid #d6d6d6; border-radius:14px; padding:20px; }
+  .report-head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:3px solid var(--blue); padding-bottom:10px; margin-bottom:14px; }
+  .report-head h2 { margin:0; color:var(--navy); font-size:21px; }
+  .score { font-size:26px; font-weight:800; color:var(--blue); }
+  .r-item { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; page-break-inside:avoid; }
+  .r-item .st { font-weight:800; }
+  .r-item .st.ok { color:var(--green); }
+  .r-item .st.bad { color:var(--bad); }
+  .r-item .line { font-size:15px; margin-top:4px; }
+  .r-item .fbk { margin-top:6px; font-size:15px; }
+  .r-sec { font-weight:800; color:var(--navy); margin:16px 0 6px; }
+  .name-row { display:grid; gap:6px; margin-bottom:10px; }
+  .name-row input { max-width:320px; }
+  .report-actions { margin-top:16px; }
+  @media print {
+    @page { size:A4; margin:14mm; }
+    body { background:#fff; font-size:12pt; }
+    .no-print, .top { display:none !important; }
+    .wrap { max-width:none; padding:0; }
+    .report { border:none; padding:0; }
+    .r-item { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top no-print">
+  <h1>بطاقة الخروج · النسب المثلثية</h1>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="progress-text" id="ptext"></div>
+</header>
+
+<div class="wrap">
+
+  <!-- Answering form -->
+  <div id="form">
+    <div class="card" style="background:var(--blue-soft);border-color:var(--blue)">
+      <p style="margin:0" class="muted">أجب بصراحة. البطاقة مجهولة الاسم، وسترى تصحيحاً وتوضيحاً لكل إجابة تختارها فوراً.</p>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="card">
+      <h2>قيّم فهمك</h2>
+      <div id="rates"></div>
+    </div>
+
+    <div class="warn" id="warn">أجب عن جميع الأسئلة وقيّم فهمك قبل الإرسال.</div>
+    <button class="btn" id="submit" type="button">إرسال البطاقة وعرض التقرير</button>
+  </div>
+
+  <!-- Personal report: shown on screen and printed -->
+  <div id="report" class="report hidden">
+    <div class="report-head">
+      <h2>تقرير بطاقة الخروج</h2>
+      <div class="score" id="rScore"></div>
+    </div>
+    <div class="name-row no-print">
+      <label for="rName" class="muted">اكتب اسمك ليظهر في التقرير المطبوع (لا يُرسل إلى أي مكان):</label>
+      <input type="text" id="rName" placeholder="اسمك">
+    </div>
+    <p class="muted"><strong>الاسم:</strong> <span id="rNameOut"></span> &nbsp; · &nbsp; <strong>التاريخ:</strong> <span id="rDate"></span></p>
+
+    <div id="rItems"></div>
+
+    <div class="r-sec">التقييم الذاتي</div>
+    <div id="rRates"></div>
+
+    <div class="report-actions no-print">
+      <button class="btn" type="button" id="printBtn">طباعة التقرير</button>
+      <button class="btn ghost" type="button" id="backBtn">رجوع إلى البطاقة</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ضع هنا رابط Apps Script بعد نشره (انظر README)
+  const SCRIPT_URL = 'PASTE_APPS_SCRIPT_URL_HERE';
+  const ALREADY_KEY = 'exitcard-submitted-trig-v2';
+
+  const fr = (n, d) => '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
+
+  const QUESTIONS = [
+    { text: 'في مثلث قائم، الوتر 13 والمجاور 12. فإن <span class="m">cos θ</span> يساوي:',
+      choices: [fr(12,13), fr(5,13), fr(12,5), fr(13,12)], answer: 0,
+      feedback: [
+        'أحسنت، cos θ = المجاور ÷ الوتر = 12 ÷ 13.',
+        'هذا الكسر يمثل sin θ، لأن 5 هو المقابل. cos θ يعتمد على المجاور وهو 12.',
+        'قلبت الكسر وجعلت المجاور في البسط. الوتر دائماً في المقام.',
+        'كتبت مقلوب cos θ. الوتر يكون في المقام، والمجاور في البسط.'
+      ] },
+    { text: 'إذا عرفت <span class="m">tan θ</span> وأردت قياس الزاوية θ، فأي عملية تستخدم؟',
+      choices: ['tan⁻¹ على الآلة الحاسبة', 'جمع الضلعين', 'قسمة الوتر على 2', 'الجذر التربيعي فقط'], answer: 0,
+      feedback: [
+        'أحسنت، نستخدم الدالة العكسية tan⁻¹ (shift ثم tan).',
+        'جمع الضلعين لا يعطي زاوية. الزاوية تُحسب بالدالة العكسية.',
+        'قسمة الوتر على 2 لا تعطي الزاوية. نحتاج الدالة العكسية tan⁻¹.',
+        'الجذر التربيعي لا يعيد الزاوية من قيمة الظل. استخدم tan⁻¹.'
+      ] },
+    { text: 'في مثلث قائم، المقابل لـ θ يساوي 5 والوتر يساوي 13. فإن <span class="m">sin θ</span> يساوي:',
+      choices: [fr(5,13), fr(12,13), fr(5,12), fr(13,5)], answer: 0,
+      feedback: [
+        'أحسنت، sin θ = المقابل ÷ الوتر = 5 ÷ 13.',
+        'هذا cos θ. sin θ يعتمد على المقابل وهو 5، وليس على المجاور.',
+        'هذا tan θ، لأن 12 هو المجاور، والمطلوب الجيب.',
+        'قلبت الكسر. الوتر يكون في المقام.'
+      ] },
+    { text: 'إذا كان <span class="m">sin θ = 0.5</span> فإن θ تساوي:',
+      choices: ['30°', '45°', '60°', '90°'], answer: 0,
+      feedback: [
+        'أحسنت، sin 30° = 0.5، لذلك θ = sin⁻¹(0.5) = 30°.',
+        'sin 45° ≈ 0.707، وليس 0.5.',
+        'sin 60° ≈ 0.866، وليس 0.5.',
+        'sin 90° = 1، وليس 0.5.'
+      ] },
+    { text: 'منحدر طوله 12 م يرتفع عن الأرض 1.5 م. زاوية ميله مع الأرض تقريباً:',
+      choices: ['7.2°', '12.9°', '30°', '45°'], answer: 0,
+      feedback: [
+        'أحسنت، sin θ = 1.5 ÷ 12 = 0.125، فتكون θ ≈ 7.2°.',
+        'هذه الزاوية جيبها نحو 0.22، وليس 0.125. تأكد من استخدام sin⁻¹ بعد القسمة.',
+        '30° جيبها 0.5، وهو أكبر بكثير من 0.125 لمنحدر بهذا الشكل.',
+        '45° جيبها نحو 0.707، وهذا ميل شديد جداً لا يناسب المنحدر.'
+      ] }
+  ];
+
+  const RATE_ITEMS = [
+    'أستطيع تعريف sin θ وcos θ وtan θ',
+    'أستطيع حساب النسب من مثلث معطى',
+    'أستطيع استخدام الآلة الحاسبة لإيجاد الزاوية'
+  ];
+  const RATE_LABELS = { 1: 'لست متأكداً', 2: 'قليلاً', 3: 'نعم' };
+
+  const picked = [];
+  const ratings = [];
+  const qWrap = document.getElementById('questions');
+
+  QUESTIONS.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<h2><span class="qnum">' + (qi + 1) + '</span><span class="qtext"></span></h2><div class="choices"></div><div class="fb" aria-live="polite"></div>';
+    card.querySelector('.qtext').innerHTML = q.text;
+    const box = card.querySelector('.choices');
+    q.choices.forEach((c, ci) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice';
+      b.innerHTML = c;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        picked[qi] = ci;
+        [...box.children].forEach((x, k) => x.setAttribute('aria-pressed', k === ci ? 'true' : 'false'));
+        const fb = card.querySelector('.fb');
+        fb.textContent = q.feedback[ci];
+        fb.className = 'fb ' + (ci === q.answer ? 'ok' : 'bad');
+        updateProgress();
+      });
+      box.appendChild(b);
+    });
+    qWrap.appendChild(card);
+  });
+
+  const rWrap = document.getElementById('rates');
+  RATE_ITEMS.forEach((txt, i) => {
+    const row = document.createElement('div');
+    row.className = 'rate';
+    const label = document.createElement('span');
+    label.innerHTML = txt;
+    const btns = document.createElement('div');
+    btns.className = 'rate-btns';
+    row.appendChild(label);
+    row.appendChild(btns);
+    [1, 2, 3].forEach(val => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = RATE_LABELS[val];
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        ratings[i] = val;
+        [...btns.children].forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true');
+        updateProgress();
+      });
+      btns.appendChild(b);
+    });
+    rWrap.appendChild(row);
+  });
+
+  function updateProgress() {
+    const a = picked.filter(v => v !== undefined).length;
+    const r = ratings.filter(v => v !== undefined).length;
+    document.getElementById('ptext').textContent = 'أجبت ' + a + ' من ' + QUESTIONS.length + ' · قيّمت ' + r + ' من ' + RATE_ITEMS.length;
+    document.getElementById('bar').style.width = ((a + r) / (QUESTIONS.length + RATE_ITEMS.length) * 100) + '%';
+  }
+
+  function makeEl(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function buildReport(correct) {
+    document.getElementById('rScore').textContent = correct + ' / ' + QUESTIONS.length;
+    document.getElementById('rDate').textContent = new Date().toLocaleDateString('ar-JO');
+    const items = document.getElementById('rItems');
+    items.innerHTML = '';
+    QUESTIONS.forEach((q, qi) => {
+      const ok = picked[qi] === q.answer;
+      const box = makeEl('div', 'r-item');
+      const title = makeEl('div', 'st ' + (ok ? 'ok' : 'bad'));
+      title.innerHTML = (qi + 1) + '. ' + q.text + ' ' + (ok ? '✓' : '✗');
+      box.appendChild(title);
+      const mine = makeEl('div', 'line');
+      mine.innerHTML = 'إجابتك: <b dir="ltr">' + q.choices[picked[qi]] + '</b>';
+      box.appendChild(mine);
+      if (!ok) {
+        const right = makeEl('div', 'line');
+        right.innerHTML = 'الإجابة الصحيحة: <b dir="ltr">' + q.choices[q.answer] + '</b>';
+        box.appendChild(right);
+      }
+      box.appendChild(makeEl('div', 'fbk', q.feedback[picked[qi]]));
+      items.appendChild(box);
+    });
+    const rates = document.getElementById('rRates');
+    rates.innerHTML = '';
+    RATE_ITEMS.forEach((txt, i) => {
+      const row = makeEl('div', 'fbk');
+      row.innerHTML = txt + ': <b>' + RATE_LABELS[ratings[i]] + '</b>';
+      rates.appendChild(row);
+    });
+  }
+
+  document.getElementById('rName').addEventListener('input', function () {
+    document.getElementById('rNameOut').textContent = this.value;
+  });
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  document.getElementById('backBtn').addEventListener('click', () => {
+    document.getElementById('report').classList.add('hidden');
+    document.getElementById('form').classList.remove('hidden');
+    window.scrollTo(0, 0);
+  });
+
+  if (localStorage.getItem(ALREADY_KEY)) {
+    const b = document.getElementById('submit');
+    b.disabled = true;
+    b.textContent = 'تم إرسال بطاقتك من هذا الجهاز';
+  }
+
+  document.getElementById('submit').addEventListener('click', () => {
+    const complete = QUESTIONS.every((_, i) => picked[i] !== undefined) && RATE_ITEMS.every((_, i) => ratings[i] !== undefined);
+    if (!complete) { document.getElementById('warn').style.display = 'block'; return; }
+    document.getElementById('warn').style.display = 'none';
+
+    const payload = {
+      q1: picked[0], q2: picked[1], q3: picked[2], q4: picked[3], q5: picked[4],
+      r1: ratings[0], r2: ratings[1], r3: ratings[2]
+    };
+    // الاسم لا يُرسل أبداً؛ يظهر في التقرير المطبوع فقط
+    if (SCRIPT_URL.indexOf('http') === 0) {
+      fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }).catch(() => {});
+    }
+    localStorage.setItem(ALREADY_KEY, '1');
+
+    const correct = QUESTIONS.reduce((s, q, i) => s + (picked[i] === q.answer ? 1 : 0), 0);
+    buildReport(correct);
+    document.getElementById('form').classList.add('hidden');
+    document.getElementById('report').classList.remove('hidden');
+    document.getElementById('bar').style.width = '100%';
+    document.getElementById('ptext').textContent = 'تم إرسال البطاقة · إجاباتك الصحيحة ' + correct + ' من ' + QUESTIONS.length;
+    window.scrollTo(0, 0);
+  });
+
+  updateProgress();
+</script>
+</body>
+</html>
