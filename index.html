@@ -30,8 +30,10 @@
   .ico.navy { background:var(--navy); }
   .tile h3 { margin:0; font-size:18px; color:var(--navy); }
   .tile p { margin:2px 0 0; font-size:14px; color:var(--muted); }
-  .note { margin-top:18px; background:var(--blue-soft); border-radius:12px; padding:12px 14px; font-size:14px; color:var(--navy); }
-  .note.warn { background:#fbe9e7; color:#8b1e2b; }
+  .note { margin-top:18px; background:var(--blue-soft); border-radius:12px; padding:14px 16px; font-size:15px; color:var(--navy); border-right:4px solid var(--blue); }
+  .note p { margin:0; }
+  .note .author { text-align:center; font-weight:800; margin-top:10px; color:var(--navy); }
+  .note.warn { background:#fbe9e7; color:#8b1e2b; border-right-color:#8b1e2b; }
   footer { text-align:center; color:var(--muted); font-size:13px; padding:10px; }
 </style>
 </head>
@@ -76,14 +78,13 @@
 
   <div class="note warn" id="noTeacher" style="display:none">
     لم يُضف رابط لوحة المعلم بعد. افتح <strong>index.html</strong> وضع رابط Apps Script في المتغير <strong>TEACHER_URL</strong>.
-<div class="note" style="display: block !important; opacity: 1 !important; visibility: visible !important; background-color: #f9f9f9; color: #111111; padding: 15px; border-right: 4px solid #2563eb; border-radius: 6px;">
-  <p style="margin: 0; color: #111111;">
-    "النجاح ليس وجهة نصل إليها، بل هو رحلة مستمرة من الفضول والتعلم، لنستمتع بهذه الرحلة معًا"
-  </p>
-  <p style="text-align: center; font-weight: bold; margin-top: 10px; margin-bottom: 0; color: #111111;">
-    أ. أحمد فضيل فرخ
-  </p>
-</div>
+  </div>
+
+  <div class="note">
+    <p>"النجاح ليس وجهة نصل إليها، بل هو رحلة مستمرة من الفضول والتعلم، لنستمتع بهذه الرحلة معًا"</p>
+    <p class="author">أ. أحمد فضيل فرخ</p>
+  </div>
+
 </main>
 
 <footer>الصفحة مخصصة للتعليم</footer>
