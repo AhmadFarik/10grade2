@@ -1,6 +1,6 @@
 // ===== إعدادات =====
 const SHEET_NAME = 'responses';
-const TEACHER_KEY = 'غيّر-هذه-الكلمة';
+const TEACHER_KEY = '123456';
 
 // يجب أن تطابق أسئلة exit-card.html تماماً (النص والخيارات والإجابة والتغذية الراجعة)
 const QUESTIONS = [
