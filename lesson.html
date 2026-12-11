@@ -25,25 +25,25 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   * { box-sizing: border-box; }
-  html, body { min-height: 100%; margin: 0; }
+  html, body { height: 100%; margin: 0; }
   body {
     background: var(--paper); color: var(--ink);
     font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
-    font-size: clamp(16px, 1.05vw + 13px, 18px); line-height: 1.8;
+    font-size: 18px; line-height: 1.85;
     display: flex; flex-direction: column;
   }
-  button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
 
   /* Top bar */
   .topbar {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
     padding: 10px 18px; background: var(--navy); color: #e9eef6; font-size: 14px; font-weight: 700;
   }
   .progress { height: 5px; background: #c9d2df; }
   .progress div { height: 100%; width: 0; background: var(--orange); transition: width .45s ease; }
 
-  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: clamp(12px, 2.5vh, 24px) clamp(10px, 3vw, 24px); }
-  .slide { display: none; width: 100%; max-width: min(900px, 96vw); }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 22px 14px; }
+  .slide { display: none; width: 100%; max-width: 820px; }
   .slide.active { display: block; }
   .slide.active .page { animation: turn .5s cubic-bezier(.2,.7,.2,1) both; }
   @keyframes turn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
@@ -53,7 +53,7 @@
 
   /* Textbook page */
   .page {
-    background: var(--page); border: 1px solid #d6d6d6; border-radius: 10px;
+    background: var(--page); border: 1px solid #d6d6d6; border-radius: 8px;
     box-shadow: 0 2px 0 #d6d6d6, 0 14px 30px rgba(60, 50, 20, .12); overflow: hidden;
   }
   .page-head {
@@ -61,7 +61,7 @@
     background: var(--blue); color: #fff; padding: 10px 20px; font-size: 14px; font-weight: 700;
   }
   .page-head .lesson-name { background: #fff; color: var(--blue); padding: 2px 12px; border-radius: 999px; }
-  .page-body { padding: clamp(16px, 3vw, 28px) clamp(16px, 3.5vw, 32px); max-height: calc(100dvh - 175px); overflow-y: auto; }
+  .page-body { padding: 26px 30px 22px; }
   .page-foot {
     display: flex; justify-content: space-between; align-items: center;
     padding: 8px 20px; border-top: 2px solid var(--blue); color: var(--muted); font-size: 14px; font-weight: 700;
@@ -70,14 +70,10 @@
     display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 8px;
     border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px;
   }
-  @media (max-width: 620px) {
-    .page-body { max-height: none; overflow-y: visible; padding: 16px 14px; }
-    h1 { font-size: 28px !important; }
-    h2 { font-size: 22px !important; }
-  }
+  @media (max-width: 620px) { .page-body { padding: 18px 16px; } h1 { font-size: 30px !important; } h2 { font-size: 24px !important; } }
 
-  h1 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; color: var(--navy); margin: 8px 0 12px; line-height: 1.3; }
-  h2 { font-size: clamp(22px, 2.4vw, 28px); font-weight: 800; color: var(--navy); margin: 0 0 12px; line-height: 1.35; }
+  h1 { font-size: 40px; font-weight: 800; color: var(--navy); margin: 8px 0 12px; line-height: 1.3; }
+  h2 { font-size: 28px; font-weight: 800; color: var(--navy); margin: 0 0 12px; line-height: 1.35; }
   p { margin: 0 0 12px; }
   .muted { color: var(--muted); }
 
@@ -110,7 +106,7 @@
   }
 
   /* Triangle SVG */
-  svg.tri { width: 100%; max-width: 300px; max-height: 220px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+  svg.tri { width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto; overflow: visible; }
   .hero-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.6s ease-out .3s forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   .edge { stroke: var(--muted); stroke-width: 2.5; transition: stroke .3s, stroke-width .3s; }
@@ -148,17 +144,27 @@
   .frac > span:first-child { border-bottom: 2px solid currentColor; padding-bottom: 2px; }
   .frac > span:last-child { padding-top: 2px; }
   .formula { direction: ltr; text-align: left; font-weight: 700; margin: 8px 0; font-size: 19px; }
-  .formula-box { background: #fff; border: 1px dashed var(--blue); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
 
   /* Steps */
   .steps-list { display: grid; gap: 10px; margin-top: 8px; }
   .step { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
   .step .n { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
 
+  /* Split slide into sections */
+  .sec-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .sec-tab {
+    font: inherit; font-size: 15px; font-weight: 700; padding: 6px 14px; border-radius: 6px;
+    border: 1.5px solid var(--blue); background: #fff; color: var(--blue); cursor: pointer; transition: all .15s;
+  }
+  .sec-tab:hover { background: var(--blue-soft); }
+  .sec-tab[aria-selected="true"] { background: var(--blue); color: #fff; }
+  .sec-pane { display: none; }
+  .sec-pane.active { display: block; }
+  .sec-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+
   /* Quiz */
-  .q { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
-  .q:last-of-type { border-bottom: none; }
-  .q-title { font-weight: 800; margin-bottom: 8px; color: var(--navy); }
+  .q { margin-bottom: 14px; padding: 14px; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; }
+  .q-title { font-weight: 800; margin-bottom: 10px; color: var(--navy); }
   .choices { display: flex; flex-wrap: wrap; gap: 10px; }
   .choice {
     font: inherit; font-size: 17px; direction: ltr; padding: 7px 16px; border-radius: 6px;
@@ -166,7 +172,7 @@
   }
   .choice:hover { border-color: var(--blue); }
   .choice[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: var(--navy); font-weight: 800; }
-  .feedback { min-height: 24px; font-weight: 700; margin-top: 6px; }
+  .feedback { min-height: 24px; font-weight: 700; margin-top: 8px; }
   .feedback.ok { color: var(--green); }
   .feedback.bad { color: var(--bad); }
   .sol-btn { font: inherit; font-size: 15px; font-weight: 700; margin-top: 6px; padding: 5px 12px; border-radius: 6px; border: 1.5px solid var(--orange); background: #fff; color: #a52a2a; cursor: pointer; }
@@ -175,18 +181,10 @@
   ol.sol[hidden] { display: none; }
   .result { font-weight: 800; font-size: 19px; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--green-soft); color: var(--green); }
 
-  .btn {
-    font: inherit; font-weight: 700; padding: 10px 22px; border-radius: 8px;
-    border: none; background: var(--blue); color: #fff; cursor: pointer;
-    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    transition: filter .15s, transform .12s;
-  }
+  .btn { font: inherit; font-weight: 700; padding: 9px 20px; border-radius: 6px; border: none; background: var(--blue); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
   .btn:hover { filter: brightness(1.08); }
-  .btn:active { transform: scale(.98); }
-  .btn.accent { background: var(--orange); }
-  .btn.outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
-  .btn.outline:hover { background: #f3f3f3; filter: none; }
-  .end-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+  .btn.secondary { background: var(--navy); color: #fff; }
+  .end-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
 
   /* Calculator */
   .casio { background: #2a2a2a; border-radius: 14px; padding: 14px; max-width: 330px; width: 100%; margin: 0 auto; box-shadow: 0 10px 22px rgba(15, 44, 82, .3); }
@@ -417,14 +415,14 @@
     </div>
   </section>
 
-  <!-- 7: check -->
+  <!-- 7: check (divided into sections per question) -->
   <section class="slide">
     <div class="page">
       <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">أتحقق من فهمي</span></div>
       <div class="page-body">
         <div class="box check">
           <span class="box-title">أتحقق من فهمي</span>
-          <p class="muted" style="margin:0">في مثلث قائم: الوتر 5، والمقابل لـ θ يساوي 3، والمجاور يساوي 4.</p>
+          <p class="muted" style="margin:0">في مثلث قائم: الوتر 5، والمقابل لـ θ يساوي 3، والمجاور يساوي 4. تنقّل بين أقسام الأسئلة:</p>
         </div>
         <div id="quiz"></div>
       </div>
@@ -432,7 +430,7 @@
     </div>
   </section>
 
-  <!-- 8: calculator steps -->
+  <!-- 8: calculator steps (divided into 2 sections) -->
   <section class="slide">
     <div class="page">
       <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">الآلة الحاسبة</span></div>
@@ -441,18 +439,26 @@
           <span class="box-title">نتذكر</span>
           <p style="margin:0">تأكد أولاً أن الآلة على وضع الدرجات <span dir="ltr"><strong>DEG</strong></span>.</p>
         </div>
-        <div class="steps-list stagger">
-          <div class="step" style="--i:0"><span class="n">1</span><span>لإيجاد النسبة: اضغط sin ثم الزاوية ثم =. مثال: <span dir="ltr">sin 30 = 0.5</span></span></div>
-          <div class="step" style="--i:1"><span class="n">2</span><span>لإيجاد الزاوية من النسبة: اضغط shift ثم sin (وتعني sin⁻¹)، ثم العدد ثم =. مثال: <span dir="ltr">sin⁻¹ 0.5 = 30°</span></span></div>
-          <div class="step" style="--i:2"><span class="n">3</span><span>لإيجاد الزاوية من <span class="m">tan θ</span>: اضغط shift ثم tan ثم العدد ثم =. مثال: <span dir="ltr">tan⁻¹ 0.75 ≈ 36.87°</span></span></div>
+        <div class="sec-tabs" role="tablist">
+          <button class="sec-tab" type="button" role="tab" aria-selected="true" data-sec="calc-steps-1">القسم 1: خطوات الاستخدام</button>
+          <button class="sec-tab" type="button" role="tab" aria-selected="false" data-sec="calc-steps-2">القسم 2: تطبيق عملي</button>
         </div>
-        <div class="box example">
-          <span class="box-title">تطبيق</span>
-          <p>في مثلث قائم، المقابل لـ θ يساوي 3 والمجاور يساوي 4. أوجد θ.</p>
-          <p class="formula">tan θ = <span class="frac"><span>3</span><span>4</span></span> = 0.75</p>
-          <p class="formula">θ = tan⁻¹(0.75) ≈ 36.87°</p>
+        <div class="sec-pane active" id="calc-steps-1">
+          <div class="steps-list stagger">
+            <div class="step" style="--i:0"><span class="n">1</span><span>لإيجاد النسبة: اضغط sin ثم الزاوية ثم =. مثال: <span dir="ltr">sin 30 = 0.5</span></span></div>
+            <div class="step" style="--i:1"><span class="n">2</span><span>لإيجاد الزاوية من النسبة: اضغط shift ثم sin (وتعني sin⁻¹)، ثم العدد ثم =. مثال: <span dir="ltr">sin⁻¹ 0.5 = 30°</span></span></div>
+            <div class="step" style="--i:2"><span class="n">3</span><span>لإيجاد الزاوية من <span class="m">tan θ</span>: اضغط shift ثم tan ثم العدد ثم =. مثال: <span dir="ltr">tan⁻¹ 0.75 ≈ 36.87°</span></span></div>
+          </div>
+          <p class="muted" style="margin-top:12px">احتفظ بالقيمة كاملة داخل الآلة ولا تقرّبها قبل الخطوة الأخيرة، لتقل أخطاء التقريب.</p>
         </div>
-        <p class="muted">احتفظ بالقيمة كاملة داخل الآلة ولا تقرّبها قبل الخطوة الأخيرة، لتقل أخطاء التقريب.</p>
+        <div class="sec-pane" id="calc-steps-2">
+          <div class="box example">
+            <span class="box-title">تطبيق</span>
+            <p>في مثلث قائم، المقابل لـ θ يساوي 3 والمجاور يساوي 4. أوجد θ.</p>
+            <p class="formula">tan θ = <span class="frac"><span>3</span><span>4</span></span> = 0.75</p>
+            <p class="formula">θ = tan⁻¹(0.75) ≈ 36.87°</p>
+          </div>
+        </div>
       </div>
       <div class="page-foot"><span class="pgnum"></span><span>الآلة الحاسبة</span></div>
     </div>
@@ -528,7 +534,7 @@
     </div>
   </section>
 
-  <!-- 10: life applications -->
+  <!-- 10: life applications (divided into sections per question) -->
   <section class="slide">
     <div class="page">
       <div class="page-head"><span>الوحدة الثالثة · حساب المثلثات</span><span class="lesson-name">تطبيقات حياتية</span></div>
@@ -574,8 +580,8 @@
           <p>أجب عن الأسئلة الخمسة، وستجد التصحيح والتوضيح لكل إجابة، ويمكنك طباعة تقريرك.</p>
         </div>
         <div class="end-actions">
-          <a class="btn accent" href="exit-card.html">بطاقة الخروج</a>
-          <a class="btn outline" href="index.html">إنهاء العرض</a>
+          <a class="btn" href="exit-card.html">الذهاب إلى بطاقة الخروج</a>
+          <a class="btn secondary" href="index.html">إنهاء العرض</a>
         </div>
       </div>
       <div class="page-foot"><span class="pgnum"></span><span>بطاقة الخروج</span></div>
@@ -613,33 +619,36 @@
     document.getElementById('bar').style.width = ((current + 1) / slides.length * 100) + '%';
     document.getElementById('prev').disabled = current === 0;
     const next = document.getElementById('next');
-    if (current === slides.length - 1) {
-      next.textContent = 'إنهاء العرض';
-      next.disabled = false;
-    } else {
-      next.textContent = 'التالي';
-      next.disabled = false;
-    }
+    next.textContent = current === slides.length - 1 ? 'انتهى الدرس' : 'التالي';
+    next.disabled = current === slides.length - 1;
     window.scrollTo(0, 0);
   }
 
   document.getElementById('prev').addEventListener('click', () => show(current - 1));
-  document.getElementById('next').addEventListener('click', () => {
-    if (current === slides.length - 1) {
-      window.location.href = 'index.html';
-    } else {
-      show(current + 1);
-    }
-  });
+  document.getElementById('next').addEventListener('click', () => show(current + 1));
   document.addEventListener('keydown', e => {
     if (e.target.matches('input, textarea')) return;
     if (e.key === 'ArrowLeft') show(current + 1);
     if (e.key === 'ArrowRight') show(current - 1);
   });
 
+  // ---------- Generic section tabs for slides with multiple parts ----------
+  document.querySelectorAll('.slide').forEach(slide => {
+    const tabs = Array.from(slide.querySelectorAll('.sec-tabs .sec-tab'));
+    if (!tabs.length) return;
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const targetId = tab.dataset.sec;
+        tabs.forEach(t => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        slide.querySelectorAll('.sec-pane').forEach(p => p.classList.toggle('active', p.id === targetId));
+      });
+    });
+  });
+
   // ---------- Sides highlight (page 3) ----------
   const sideMap = { hyp: ['sHyp', 'lHyp'], opp: ['sOpp', 'lOpp'], adj: ['sAdj', 'lAdj'] };
   document.querySelectorAll('.chip').forEach(chip => {
+    if (!chip.dataset.side) return;
     chip.addEventListener('click', () => {
       const on = chip.getAttribute('aria-pressed') !== 'true';
       chip.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -688,13 +697,37 @@
   ang.addEventListener('input', draw);
   draw();
 
-  // ---------- Generic quiz builder (with step-by-step solutions) ----------
+  // ---------- Sectioned quiz builder (one question per section) ----------
   const fr = (n, d) => '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
   const LETTERS = ['أ', 'ب', 'ج', 'د'];
 
   function buildQuiz(wrap, items) {
     const picked = [];
+    const tabsWrap = document.createElement('div');
+    tabsWrap.className = 'sec-tabs';
+    tabsWrap.setAttribute('role', 'tablist');
+
+    const panesWrap = document.createElement('div');
+    const panes = [];
+
+    function activateQuestion(idx) {
+      panes.forEach((p, k) => p.classList.toggle('active', k === idx));
+      Array.from(tabsWrap.children).forEach((t, k) => t.setAttribute('aria-selected', k === idx ? 'true' : 'false'));
+    }
+
     items.forEach((item, qi) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'sec-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', qi === 0 ? 'true' : 'false');
+      tab.textContent = 'السؤال ' + (qi + 1);
+      tab.addEventListener('click', () => activateQuestion(qi));
+      tabsWrap.appendChild(tab);
+
+      const pane = document.createElement('div');
+      pane.className = 'sec-pane' + (qi === 0 ? ' active' : '');
+
       const div = document.createElement('div');
       div.className = 'q';
       div.innerHTML = `<div class="q-title">${qi + 1}. ${item.q}</div><div class="choices"></div><div class="feedback" aria-live="polite"></div>`;
@@ -729,17 +762,43 @@
         div.appendChild(sb);
         div.appendChild(ol);
       }
-      wrap.appendChild(div);
+      pane.appendChild(div);
+
+      const secNav = document.createElement('div');
+      secNav.className = 'sec-nav';
+      const prevQ = document.createElement('button');
+      prevQ.type = 'button';
+      prevQ.className = 'chip';
+      prevQ.textContent = 'السؤال السابق';
+      prevQ.disabled = qi === 0;
+      prevQ.addEventListener('click', () => activateQuestion(qi - 1));
+
+      const nextQ = document.createElement('button');
+      nextQ.type = 'button';
+      nextQ.className = 'chip';
+      nextQ.textContent = 'السؤال التالي';
+      nextQ.disabled = qi === items.length - 1;
+      nextQ.addEventListener('click', () => activateQuestion(qi + 1));
+
+      secNav.appendChild(prevQ);
+      secNav.appendChild(nextQ);
+      pane.appendChild(secNav);
+
+      panes.push(pane);
+      panesWrap.appendChild(pane);
     });
+
+    wrap.appendChild(tabsWrap);
+    wrap.appendChild(panesWrap);
 
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn';
-    btn.textContent = 'تحقّق';
+    btn.textContent = 'تحقّق من جميع الإجابات';
     btn.addEventListener('click', () => {
       let score = 0;
       items.forEach((item, qi) => {
-        const fb = wrap.querySelectorAll('.feedback')[qi];
+        const fb = panes[qi].querySelector('.feedback');
         if (picked[qi] === undefined) { fb.className = 'feedback'; fb.textContent = 'اختر إجابة أولاً.'; return; }
         if (picked[qi] === item.answer) { score++; fb.className = 'feedback ok'; fb.textContent = 'إجابة صحيحة.'; }
         else { fb.className = 'feedback bad'; fb.textContent = 'الإجابة الصحيحة: الخيار ' + LETTERS[item.answer] + '.'; }
