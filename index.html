@@ -38,7 +38,7 @@
     overflow-x: hidden;
   }
 
-  /* الترويسة العلوية مع شكل هندسي مثلثي خفيف في الخلفية */
+  /* الترويسة العلوية */
   header {
     background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
     color: #fff;
@@ -48,19 +48,17 @@
     overflow: hidden;
   }
 
-  /* نقوش هندسية تعبر عن درس المثلثات */
   header::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: 
+    background-image:
       radial-gradient(rgba(255, 255, 255, 0.09) 1.5px, transparent 1.5px),
       linear-gradient(135deg, rgba(255,255,255,0.03) 25%, transparent 25%);
     background-size: 24px 24px, 60px 60px;
     pointer-events: none;
   }
 
-  /* مثلث قائم زخرفي شفاف في الخلفية */
   .geo-shape {
     position: absolute;
     bottom: -20px;
@@ -91,7 +89,6 @@
     font-weight: 800;
     font-size: 13.5px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
-    letter-spacing: 0.3px;
   }
 
   header h1 {
@@ -115,7 +112,7 @@
     font-weight: 700;
   }
 
-  /* الحاوية الرئيسية الموسعة لتناسب 3 بطاقات جنباً إلى جنب بأريحية */
+  /* الحاوية الرئيسية */
   main {
     max-width: 1120px;
     width: 100%;
@@ -126,7 +123,7 @@
     z-index: 2;
   }
 
-  /* شريط الاقتباس الترحيبي بتصميم أنيق */
+  /* شريط الاقتباس الترحيبي */
   .quote-banner {
     background: var(--page);
     border: 1px solid var(--line);
@@ -178,14 +175,13 @@
     align-items: stretch;
   }
 
-  /* على الشاشات المتوسطة والكبيرة: 3 بطاقات بجانب بعضها البعض بالتساوي */
   @media (min-width: 820px) {
     .cards-row {
       grid-template-columns: repeat(3, 1fr);
     }
   }
 
-  /* تصميم البطاقة الاحترافية الموحدة الارتفاع */
+  /* تصميم البطاقة الاحترافية */
   a.tile, button.tile {
     display: flex;
     flex-direction: column;
@@ -202,14 +198,13 @@
     height: 100%;
     font: inherit;
     text-align: right;
-    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), 
-                box-shadow 0.25s ease, 
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.25s ease,
                 border-color 0.25s ease;
     position: relative;
     overflow: hidden;
   }
 
-  /* شريط لوني علوي أنيق لكل بطاقة */
   a.tile::before, button.tile::before {
     content: "";
     position: absolute;
@@ -234,7 +229,7 @@
     transform: translateY(-2px) scale(0.99);
   }
 
-  /* شارة التصنيف (بوابة الطالب / بوابة المعلم) داخل رأس البطاقة */
+  /* شارة التصنيف العلوية النظيفة */
   .card-header-meta {
     display: flex;
     align-items: center;
@@ -276,11 +271,11 @@
   }
   .card-navy .role-badge .dot { background: var(--navy); }
 
-  .step-num {
-    font-size: 13px;
-    font-weight: 900;
+  .card-code {
+    font-size: 12.5px;
+    font-weight: 800;
     color: var(--muted);
-    opacity: 0.65;
+    opacity: 0.6;
   }
 
   /* الأيقونة والعنوان */
@@ -423,8 +418,8 @@
     <a class="tile card-blue" href="lesson.html">
       <div>
         <div class="card-header-meta">
-          <span class="role-badge"><span class="dot"></span>بوابة الطالب · الخطوة 1</span>
-          <span class="step-num">01</span>
+          <span class="role-badge"><span class="dot"></span>محتوى تعليمي</span>
+          <span class="card-code">01</span>
         </div>
         <div class="tile-identity">
           <div class="ico blue" aria-hidden="true">
@@ -447,8 +442,8 @@
     <a class="tile card-orange" href="exit-card.html">
       <div>
         <div class="card-header-meta">
-          <span class="role-badge"><span class="dot"></span>بوابة الطالب · الخطوة 2</span>
-          <span class="step-num">02</span>
+          <span class="role-badge"><span class="dot"></span>تقويم ذاتي</span>
+          <span class="card-code">02</span>
         </div>
         <div class="tile-identity">
           <div class="ico orange" aria-hidden="true">
@@ -471,8 +466,8 @@
     <button class="tile card-navy" type="button" id="teacherBtn">
       <div>
         <div class="card-header-meta">
-          <span class="role-badge"><span class="dot"></span>بوابة المعلم والمشرف</span>
-          <span class="step-num">03</span>
+          <span class="role-badge"><span class="dot"></span>متابعة وتحليل</span>
+          <span class="card-code">03</span>
         </div>
         <div class="tile-identity">
           <div class="ico navy" aria-hidden="true">
